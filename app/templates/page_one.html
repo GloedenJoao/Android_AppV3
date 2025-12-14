@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gastos Mensais - Configuração</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <div>
+        <div class="label">Webapp de gastos mensais</div>
+        <div class="value">Configuração inicial</div>
+    </div>
+    <nav>
+        <a href="/">Página 1</a>
+        <a href="/simulation">Página 2</a>
+    </nav>
+</header>
+<div class="container">
+    <div class="grid two">
+        <div class="card">
+            <div class="section-title">
+                <span>Conta Corrente</span>
+                <span class="tag">Saldo atual</span>
+            </div>
+            <form method="post" action="/current">
+                <label class="label">Saldo</label>
+                <input type="number" step="0.01" name="balance" value="{{accounts[0].balance if accounts else 0}}" required>
+                <button type="submit">Salvar saldo</button>
+            </form>
+        </div>
+        <div class="card">
+            <div class="section-title">
+                <span>Cartão de Crédito</span>
+                <span class="tag">Fatura atual</span>
+            </div>
+            <form method="post" action="/card" class="grid two">
+                <div>
+                    <label class="label">Nome</label>
+                    <input type="text" name="name" value="{{card.name}}">
+                </div>
+                <div>
+                    <label class="label">Dia de vencimento</label>
+                    <input type="number" name="due_day" min="1" max="31" value="{{card.due_day}}" required>
+                </div>
+                <div>
+                    <label class="label">Valor da fatura aberta</label>
+                    <input type="number" step="0.01" name="invoice" value="{{card.invoice}}" required>
+                </div>
+                <div style="align-self:end">
+                    <button type="submit">Salvar cartão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid two">
+        <div class="card">
+            <div class="section-title">
+                <span>Salário</span>
+                <span class="tag">Dia útil anterior quando necessário</span>
+            </div>
+            <form method="post" action="/salary" class="grid two">
+                <div>
+                    <label class="label">Valor</label>
+                    <input type="number" step="0.01" name="amount" value="{{salary.amount}}" required>
+                </div>
+                <div>
+                    <label class="label">Dia do mês</label>
+                    <input type="number" name="pay_day" min="1" max="31" value="{{salary.pay_day}}" required>
+                </div>
+                <div style="grid-column: 1 / -1; align-self:end">
+                    <button type="submit">Salvar salário</button>
+                </div>
+            </form>
+        </div>
+        <div class="card">
+            <div class="section-title">
+                <span>Vales</span>
+                <span class="tag">Saldo isolado</span>
+            </div>
+            <div class="list">
+                {% for vale in vales %}
+                <div class="list-item">
+                    <div>
+                        <div>{{vale.name}}</div>
+                        <div class="small">Crédito mensal: {{"{:.2f}".format(vale.monthly_credit)}}</div>
+                    </div>
+                    <div class="badge {% if vale.balance >= 0 %}positive{% else %}negative{% endif %}">
+                        Saldo: {{"{:.2f}".format(vale.balance)}}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="small">O crédito ocorre sempre no penúltimo dia útil do mês. Vales não participam de transferências.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <span>Caixinhas de CDB</span>
+            <span class="tag">Saldo atual</span>
+        </div>
+        <div class="grid two">
+            {% for account in accounts %}
+                {% if account.type == 'cdb' %}
+                <div class="card" style="background: rgba(255,255,255,0.02);">
+                    <form method="post" action="/accounts">
+                        <input type="hidden" name="account_id" value="{{account.id}}">
+                        <label class="label">Nome</label>
+                        <input type="text" name="name" value="{{account.name}}" required>
+                        <label class="label">Saldo</label>
+                        <input type="number" step="0.01" name="balance" value="{{account.balance}}" required>
+                        <button type="submit">Atualizar</button>
+                    </form>
+                </div>
+                {% endif %}
+            {% endfor %}
+            <div class="card" style="background: rgba(56,189,248,0.05); border-style: dashed;">
+                <form method="post" action="/accounts">
+                    <label class="label">Nova caixinha</label>
+                    <input type="text" name="name" placeholder="Ex: Reserva" required>
+                    <label class="label">Saldo</label>
+                    <input type="number" step="0.01" name="balance" value="0">
+                    <button type="submit">Criar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
